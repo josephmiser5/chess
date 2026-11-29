@@ -76,7 +76,7 @@ public class ChessGame {
         boolean isOk = false;
         Collection<ChessMove> validMoves = validMoves(move.startPosition);
         for (ChessMove i : validMoves) {
-            if (i.endPosition.equals(move.endPosition)) {
+            if (i.equals(move)) {
                 isOk = true;
                 break;
             }

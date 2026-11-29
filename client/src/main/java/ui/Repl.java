@@ -133,7 +133,7 @@ public class Repl implements ServerMessageObserver {
         }
     }
 
-    private void handleInGame(Scanner input) {
+    private void handleInGame(Scanner input) throws Exception {
         String[] tokens = input.nextLine().toLowerCase().trim().split("\\s+");
         String command = tokens[0].toLowerCase();
 
