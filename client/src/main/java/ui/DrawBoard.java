@@ -12,7 +12,7 @@ public class DrawBoard {
 
     ChessGame game;
     ChessGame.TeamColor team;
-    HashSet<ChessMove> moveHashSet = new HashSet<>();
+    HashSet<ChessPosition> endHashSet = new HashSet<>();
     ChessPosition position;
 
     public DrawBoard(ChessGame.TeamColor team, ChessGame game) {
@@ -20,10 +20,10 @@ public class DrawBoard {
         this.game = game;
     }
 
-    public DrawBoard(ChessGame.TeamColor team, ChessGame game, ChessPosition position, HashSet<ChessMove> moveHashSet) {
+    public DrawBoard(ChessGame.TeamColor team, ChessGame game, ChessPosition position, HashSet<ChessPosition> endHashSet) {
         this.team = team;
         this.game = game;
-        this.moveHashSet = moveHashSet;
+        this.endHashSet = endHashSet;
         this.position = position;
     }
 
@@ -126,12 +126,12 @@ public class DrawBoard {
                 switch (team) {
                     case WHITE -> {
                         ChessPosition endPosition = new ChessPosition(9 - row, col);
-                        highlight = moveHashSet.contains(new ChessMove(position, endPosition, null));
+                        highlight = endHashSet.contains(endPosition);
                         placed = putPiece(endPosition, light, highlight);
                     }
                     case BLACK -> {
                         ChessPosition endPosition = new ChessPosition(row, 9 - col);
-                        highlight = moveHashSet.contains(new ChessMove(position, endPosition, null));
+                        highlight = endHashSet.contains(endPosition);
                         placed = putPiece(endPosition, light, highlight);
                     }
                     case null, default -> placed = false;

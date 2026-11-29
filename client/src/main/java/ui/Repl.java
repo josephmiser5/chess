@@ -134,7 +134,7 @@ public class Repl implements ServerMessageObserver {
     }
 
     private void handleInGame(Scanner input) {
-        String[] tokens = input.nextLine().trim().split("\\s+");
+        String[] tokens = input.nextLine().toLowerCase().trim().split("\\s+");
         String command = tokens[0].toLowerCase();
 
         switch (command) {
@@ -159,10 +159,19 @@ public class Repl implements ServerMessageObserver {
                 state = State.SIGNEDIN;
             }
             case "highlight" -> {
-                gameHandler.highlightMoves(tokens, game);
+                gameHandler.highlightMoves(tokens, game, teamColor);
+                printPrompt("[IN_GAME]");
+            }
+            case "redraw" -> {
+                gameHandler.redraw(game, teamColor);
+                printPrompt("[IN_GAME]");
             }
             case "quit" -> {
                 state = State.QUIT;
+            }
+            default -> {
+                printError("Unknown command. Type 'help' to see commands.");
+                printPrompt("[IN_GAME]");
             }
         }
     }
@@ -208,9 +217,9 @@ public class Repl implements ServerMessageObserver {
             printCommand("help", "for information");
             printCommand("redraw", "to redraw chessboard");
             printCommand("leave", "to leave game");
-            printCommand("move", "<piece> <square> - example: move N e4 moves knight to e4");
+            printCommand("move", "<piece> <square> - example: move e2 e4");
             printCommand("resign", "to resign");
-            printCommand("legal moves", "<piece> - to highlight legal moves for a piece. Example: legal moves Q.");
+            printCommand("highlight", "<piece> - to highlight legal moves for a piece. Example: legal moves Q.");
         }
     }
 

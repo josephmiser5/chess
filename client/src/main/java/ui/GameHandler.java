@@ -7,6 +7,7 @@ import chess.ChessPosition;
 import client.ServerFacade;
 
 import java.util.HashSet;
+import java.util.Locale;
 
 import static ui.PrintStyles.*;
 
@@ -23,6 +24,8 @@ public class GameHandler {
         try {
             move = parse(tokens);
         } catch (Exception e) {
+            printError(e.getMessage());
+            printPrompt("[IN_GAME]");
             return;
         }
         try {
@@ -48,15 +51,19 @@ public class GameHandler {
         }
     }
 
+    public void redraw(ChessGame game, ChessGame.TeamColor color) {
+        DrawBoard drawBoard = new DrawBoard(color, game);
+        drawBoard.drawBoard();
+    }
+
     private ChessMove parse(String[] tokens) throws Exception {
-        if (tokens.length != 3) {
-            printError("Please enter a starting and ending square. Example: move e1 e2");
-            throw new Exception("Invalid move syntax.");
+        if (tokens.length != 3 | tokens.length != 4) {
+            throw new Exception("Please enter a starting and ending square. Example: move e1 e2");
         }
         String[] start = tokens[1].split("");
         String[] end = tokens[2].split("");
         if (start.length != 2 || end.length != 2) {
-            printError("Must enter row letter and column number for start and end positions. Example: move e1 e2");
+            throw new Exception("Must enter row letter and column number for start and end positions. Example: move e1 e2");
         }
         int startRow;
         int endRow;
@@ -64,20 +71,18 @@ public class GameHandler {
             startRow = Integer.parseInt(start[1]);
             endRow = Integer.parseInt(end[1]);
         } catch (NumberFormatException e) {
-            printError("Row number must be entered after column letter. Example: move e1 e2");
-            throw new Exception("Invalid column entry.");
+            throw new Exception("Row number must be entered after column letter. Example: move e1 e2");
         }
         int startCol = start[0].charAt(0) - 'a' + 1;
         int endCol = end[0].charAt(0) - 'a' + 1;
         if (startCol > 8 || startCol < 1 || endCol > 8 || endCol < 1) {
-            printError("Column letters must be a-h. Example: move a1 g1");
-            throw new Exception("Invalid row entry.");
+            throw new Exception("Column letters must be a-h. Example: move a1 g1");
         }
         return new ChessMove(new ChessPosition(startRow, startCol),
                 new ChessPosition(endRow, endCol), null);
     }
 
-    public void highlightMoves(String[] tokens, ChessGame game) {
+    public void highlightMoves(String[] tokens, ChessGame game, ChessGame.TeamColor teamColor) {
         if (tokens.length != 2) {
             printError("Please enter a starting and ending square. Example: move e1 e2");
             return;
@@ -93,11 +98,20 @@ public class GameHandler {
             printError("Row number must be entered after column letter. Example: highlight e2");
             return;
         }
+
         int col = position[0].charAt(0) - 'a' + 1;
-        ChessPiece piece = game.getBoard().getPiece(new ChessPosition(row, col));
+        if (game.getBoard().getPiece(new ChessPosition(row, col)) == null) {
+            printError("There is no piece on the selected square.");
+            return;
+        }
         ChessPosition chessPosition = new ChessPosition(row, col);
         HashSet<ChessMove> moveHashSet = new HashSet<>(game.validMoves(chessPosition));
-        DrawBoard drawBoard = new DrawBoard(piece.getTeamColor(), game, chessPosition, moveHashSet);
+        HashSet<ChessPosition> endHashSet = new HashSet<>();
+        moveHashSet.forEach(move -> {
+            endHashSet.add(move.getEndPosition());
+        });
+        endHashSet.add(chessPosition);
+        DrawBoard drawBoard = new DrawBoard(teamColor, game, chessPosition, endHashSet);
         drawBoard.drawBoard();
     }
 }
