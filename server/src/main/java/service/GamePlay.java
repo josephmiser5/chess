@@ -81,7 +81,9 @@ public class GamePlay {
             throw new Exception("Game is already over.");
         }
         ConcurrentHashMap<String, UserSession> sessions = connections.get(command.getGameID());
-        if (sessions == null) {return;}
+        if (sessions == null) {
+            throw new Exception("Not connected to this game.");
+        }
 
         if (authData.username().equals(gameData.whiteUsername())) {
             gameData.game().gameOver = true;

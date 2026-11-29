@@ -136,7 +136,7 @@ public class Server {
                         e.printStackTrace();
                         String error;
                         if (e.getMessage() == null) {
-                            error = "Something went wrong.";
+                            error = "Error: Something went wrong.";
                         } else {
                             error = "Error: " + e.getMessage();
                         }

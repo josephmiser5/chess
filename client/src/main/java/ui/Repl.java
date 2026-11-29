@@ -32,6 +32,7 @@ public class Repl implements ServerMessageObserver {
 
     @Override
     public void notify(ServerMessage message) {
+        System.out.print("\r" + ERASE_LINE);
         switch (message.getServerMessageType()) {
             case LOAD_GAME -> {
                 LoadGame updatedGame = (LoadGame) message;
@@ -42,11 +43,11 @@ public class Repl implements ServerMessageObserver {
             }
             case NOTIFICATION -> {
                 Notification notification = (Notification) message;
-                printSuccess("\n" + notification.getMessage());
+                printSuccess(notification.getMessage());
             }
             case ERROR -> {
                 Error error = (Error) message;
-                printError("\n" + error.getErrorMessage());
+                printError(error.getErrorMessage());
             }
         }
         printPrompt("[IN_GAME]");
@@ -151,6 +152,8 @@ public class Repl implements ServerMessageObserver {
                 String confirmation = response[0].toLowerCase();
                 if (confirmation.equals("y")) {
                     gameHandler.resign(gameID);
+                } else {
+                    printPrompt("[IN_GAME]");
                 }
             }
             case "leave" -> {
@@ -159,15 +162,20 @@ public class Repl implements ServerMessageObserver {
                 state = State.SIGNEDIN;
             }
             case "highlight" -> {
-                gameHandler.highlightMoves(tokens, game, teamColor);
+                if (game == null) {
+                    printError("Please wait for game to load.");
+                } else {
+                    gameHandler.highlightMoves(tokens, game, teamColor);
+                }
                 printPrompt("[IN_GAME]");
             }
             case "redraw" -> {
-                gameHandler.redraw(game, teamColor);
+                if (game == null) {
+                    printError("Please wait for game to load.");
+                } else {
+                    gameHandler.redraw(game, teamColor);
+                }
                 printPrompt("[IN_GAME]");
-            }
-            case "quit" -> {
-                state = State.QUIT;
             }
             default -> {
                 printError("Unknown command. Type 'help' to see commands.");
@@ -217,9 +225,9 @@ public class Repl implements ServerMessageObserver {
             printCommand("help", "for information");
             printCommand("redraw", "to redraw chessboard");
             printCommand("leave", "to leave game");
-            printCommand("move", "<piece> <square> - example: move e2 e4");
+            printCommand("move", "<START> <END> <q|r|b|n> - example: move e2 e4, or move e7 e8 q to promote");
             printCommand("resign", "to resign");
-            printCommand("highlight", "<piece> - to highlight legal moves for a piece. Example: legal moves Q.");
+            printCommand("highlight", "<SQUARE> - to highlight legal moves for a piece. Example: highlight e2.");
         }
     }
 
@@ -341,18 +349,7 @@ public class Repl implements ServerMessageObserver {
             state = State.INGAME;
             this.gameID = gameID;
         } catch (ResponseException e) {
-            switch (e.getStatus()) {
-                case 403 -> {
-                    printError("Your session has expired. Please log in again.");
-                    state = State.SIGNEDOUT;
-                }
-                case 400 -> printError("Please enter a game number. If that does not work game may not exist.");
-            }
-            if ("Error: could not reach server".equals(e.getMessage())) {
-                printError("Could not reach server. Try again later.");
-            } else {
-                printError("Something went wrong. Please try again.");
-            }
+            printError("Could not connect to game. Please try again.");
         }
     }
 

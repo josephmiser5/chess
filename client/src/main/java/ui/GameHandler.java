@@ -86,9 +86,9 @@ public class GameHandler {
         return new ChessPosition(square.charAt(1) - '0', square.charAt(0) - 'a' + 1);
     }
 
-    public void highlightMoves(String[] tokens, ChessGame game, ChessGame.TeamColor teamColor) throws Exception {
+    public void highlightMoves(String[] tokens, ChessGame game, ChessGame.TeamColor teamColor) {
         if (tokens.length != 2) {
-            printError("Please enter a starting and ending square. Example: move e1 e2");
+            printError("Please enter a square to highlight. Example: highlight b3");
             return;
         }
         ChessPosition position;
