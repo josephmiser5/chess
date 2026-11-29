@@ -134,7 +134,13 @@ public class Server {
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
-                        ServerMessage message = new Error(e.getMessage());
+                        String error;
+                        if (e.getMessage() == null) {
+                            error = "Something went wrong.";
+                        } else {
+                            error = "Error: " + e.getMessage();
+                        }
+                        ServerMessage message = new Error(error);
                         ctx.send(gson.toJson(message));
                     }
                     });
