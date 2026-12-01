@@ -33,26 +33,30 @@ public class WebsocketCommunicator extends Endpoint {
         session.close();
     }
 
-    @Override
-    public void onOpen(Session session, EndpointConfig endpointConfig) {
-        session.addMessageHandler(new MessageHandler.Whole<String>() {
-            public void onMessage(String message) {
-                ServerMessage.ServerMessageType type = gson.fromJson(message, ServerMessage.class).getServerMessageType();
-                switch (type) {
-                    case LOAD_GAME -> {
-                        LoadGame game = gson.fromJson(message, LoadGame.class);
-                        client.notify(game);
-                    }
-                    case NOTIFICATION -> {
-                        Notification notification = gson.fromJson(message, Notification.class);
-                        client.notify(notification);
-                    }
-                    case ERROR -> {
-                        Error error = gson.fromJson(message, Error.class);
-                        client.notify(error);
-                    }
+    private void handleMessage(String message) {
+        try {
+            ServerMessage.ServerMessageType type = gson.fromJson(message, ServerMessage.class).getServerMessageType();
+            switch (type) {
+                case LOAD_GAME -> {
+                    LoadGame game = gson.fromJson(message, LoadGame.class);
+                    client.notify(game);
+                }
+                case NOTIFICATION -> {
+                    Notification notification = gson.fromJson(message, Notification.class);
+                    client.notify(notification);
+                }
+                case ERROR -> {
+                    Error error = gson.fromJson(message, Error.class);
+                    client.notify(error);
                 }
             }
-        });
+        } catch (Throwable t) {
+            System.out.println("Error: could not process a message from the server.");
+        }
+    }
+
+    @Override
+    public void onOpen(Session session, EndpointConfig endpointConfig) {
+        session.addMessageHandler(String.class, this::handleMessage);
     }
 }
