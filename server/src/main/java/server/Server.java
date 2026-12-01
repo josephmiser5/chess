@@ -6,7 +6,7 @@ import dataaccess.sql.DatabaseAuthDAO;
 import dataaccess.sql.DatabaseGameDAO;
 import dataaccess.sql.DatabaseUserDAO;
 import io.javalin.*;
-
+import org.jetbrains.annotations.NotNull;
 import request.*;
 import result.*;
 import service.ClearService;
@@ -28,7 +28,6 @@ public class Server {
     private final Javalin javalin;
 
     public Server() {
-
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
         // Register your endpoints and exception handlers here.
@@ -112,37 +111,16 @@ public class Server {
                     try {
                         UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
                         switch (command.getCommandType()) {
-                            case CONNECT -> {
-                                gamePlay.connect(command, ctx);
-                                return;
-                            }
+                            case CONNECT -> gamePlay.connect(command, ctx);
                             case MAKE_MOVE -> {
                                 MakeMove move = gson.fromJson(ctx.message(), MakeMove.class);
                                 gamePlay.move(move, ctx);
-                                return;
                             }
-                            case LEAVE -> {
-                                gamePlay.leave(command, ctx);
-                                return;
-                            }
-                            case RESIGN -> {
-                                gamePlay.resign(command);
-                                return;
-                            }
+                            case LEAVE -> gamePlay.leave(command, ctx);
+                            case RESIGN -> gamePlay.resign(command);
                         }
                     } catch (Exception e) {
-                        String error;
-                        if (e.getMessage() == null) {
-                            error = "Error: Something went wrong.";
-                        } else {
-                            String startsWith = e.getMessage().toLowerCase();
-                            if (startsWith.startsWith("error")) {
-                                error = e.getMessage();
-                            } else {
-                                error = "Error: " + e.getMessage();
-                            }
-                        }
-                        ServerMessage message = new Error(error);
+                        ServerMessage message = getMessage(e);
                         ctx.send(gson.toJson(message));
                     }
                     });
@@ -172,6 +150,22 @@ public class Server {
             ctx.status(500);
             ctx.result(gson.toJson(Map.of("message", "Error: " + e.getMessage())));
         });
+    }
+
+    @NotNull
+    private static ServerMessage getMessage(Exception e) {
+        String error;
+        if (e.getMessage() == null) {
+            error = "Error: Something went wrong.";
+        } else {
+            String startsWith = e.getMessage().toLowerCase();
+            if (startsWith.startsWith("error")) {
+                error = e.getMessage();
+            } else {
+                error = "Error: " + e.getMessage();
+            }
+        }
+        return new Error(error);
     }
 
     public int run(int desiredPort) {
