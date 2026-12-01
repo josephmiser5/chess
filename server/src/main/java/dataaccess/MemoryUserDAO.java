@@ -10,7 +10,7 @@ public class MemoryUserDAO implements UserDAO{
     @Override
     public void createUser(String username, String password, String email) throws DataAccessException {
         if (users.containsKey(username)) {
-            throw new DataAccessException("User already exists");
+            throw new DataAccessException("User already  exists");
         }
         UserData user = new UserData(username, BCrypt.hashpw(password, BCrypt.gensalt()), email);
         users.put(username, user);
