@@ -7,8 +7,6 @@ import dataaccess.GameDAO;
 import io.javalin.websocket.WsContext;
 import model.AuthData;
 import model.GameData;
-import model.UserSession;
-import org.jetbrains.annotations.NotNull;
 import websocket.commands.MakeMove;
 import websocket.messages.LoadGame;
 import service.exception.BadRequestException;
@@ -222,7 +220,6 @@ public class GamePlay {
     }
 
 
-    @NotNull
     private static Notification getNotification(MakeMove move, AuthData authData) {
         String username = authData.username();
         char startCol = (char) (move.getMove().getStartPosition().getColumn() + 'a' - 1);
