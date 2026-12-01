@@ -3,7 +3,6 @@ package service;
 import chess.ChessGame;
 import com.google.gson.Gson;
 import dataaccess.AuthDAO;
-import dataaccess.DataAccessException;
 import dataaccess.GameDAO;
 import io.javalin.websocket.WsContext;
 import model.AuthData;

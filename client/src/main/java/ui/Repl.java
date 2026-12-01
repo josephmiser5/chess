@@ -1,5 +1,4 @@
 package ui;
-import chess.ChessBoard;
 import chess.ChessGame;
 import client.ResponseException;
 import client.ServerFacade;
@@ -134,7 +133,7 @@ public class Repl implements ServerMessageObserver {
         }
     }
 
-    private void handleInGame(Scanner input) throws Exception {
+    private void handleInGame(Scanner input) {
         String[] tokens = input.nextLine().toLowerCase().trim().split("\\s+");
         String command = tokens[0].toLowerCase();
 

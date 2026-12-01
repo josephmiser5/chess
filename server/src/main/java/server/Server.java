@@ -19,7 +19,6 @@ import service.exception.UnauthorizedException;
 import websocket.commands.MakeMove;
 import websocket.commands.UserGameCommand;
 import websocket.messages.Error;
-import websocket.messages.LoadGame;
 import websocket.messages.ServerMessage;
 
 import java.util.Map;
@@ -112,7 +111,6 @@ public class Server {
             ws.onMessage(ctx -> {
                     try {
                         UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
-                        System.out.println("fails here");
                         switch (command.getCommandType()) {
                             case CONNECT -> {
                                 gamePlay.connect(command, ctx);
@@ -133,12 +131,16 @@ public class Server {
                             }
                         }
                     } catch (Exception e) {
-                        e.printStackTrace();
                         String error;
                         if (e.getMessage() == null) {
                             error = "Error: Something went wrong.";
                         } else {
-                            error = "Error: " + e.getMessage();
+                            String startsWith = e.getMessage().toLowerCase();
+                            if (startsWith.startsWith("error")) {
+                                error = e.getMessage();
+                            } else {
+                                error = "Error: " + e.getMessage();
+                            }
                         }
                         ServerMessage message = new Error(error);
                         ctx.send(gson.toJson(message));

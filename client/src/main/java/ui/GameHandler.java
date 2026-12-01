@@ -7,7 +7,6 @@ import chess.ChessPosition;
 import client.ServerFacade;
 
 import java.util.HashSet;
-import java.util.Locale;
 
 import static ui.PrintStyles.*;
 

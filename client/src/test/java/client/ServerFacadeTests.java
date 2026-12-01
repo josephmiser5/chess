@@ -17,12 +17,16 @@ public class ServerFacadeTests {
     private static final String PASSWORD = "password";
     private static final String EMAIL = "email";
     private static RegisterResult res;
+    private static Repl repl;
 
     @BeforeAll
     public static void init() {
         server = new Server();
         var port = server.run(0);
-        facade = new ServerFacade("http://localhost:" + port);
+        String url = "http://localhost:" + port;
+        String wsAddress = "localhost:" + port;
+        repl = new Repl(url, wsAddress);
+        facade = new ServerFacade(url, wsAddress, repl);
     }
 
     @AfterAll

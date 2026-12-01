@@ -5,8 +5,8 @@ import chess.ChessMove;
 public class MakeMove extends UserGameCommand {
     ChessMove move;
     public MakeMove(String authToken, Integer gameID, ChessMove move) {
-        this.move = move;
         super(CommandType.MAKE_MOVE, authToken, gameID);
+        this.move = move;
     }
 
     public ChessMove getMove() {
