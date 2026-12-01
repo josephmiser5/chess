@@ -36,7 +36,7 @@ public class Repl implements ServerMessageObserver {
             case LOAD_GAME -> {
                 LoadGame updatedGame = (LoadGame) message;
                 game = updatedGame.getGame();
-                System.out.println("\n");
+                System.out.println();
                 DrawBoard board = new DrawBoard(teamColor, game);
                 board.drawBoard();
             }
@@ -135,7 +135,7 @@ public class Repl implements ServerMessageObserver {
 
     private void handleInGame(Scanner input) {
         String[] tokens = input.nextLine().toLowerCase().trim().split("\\s+");
-        String command = tokens[0].toLowerCase();
+        String command = tokens[0];
 
         switch (command) {
             case "help" -> {
@@ -158,6 +158,7 @@ public class Repl implements ServerMessageObserver {
             case "leave" -> {
                 gameHandler.leave(gameID);
                 gameID = -1;
+                game = null;
                 state = State.SIGNEDIN;
             }
             case "highlight" -> {

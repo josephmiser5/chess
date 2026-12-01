@@ -9,7 +9,6 @@ import websocket.messages.ServerMessage;
 
 import java.io.IOException;
 import java.net.URI;
-import java.util.Scanner;
 
 public class WebsocketCommunicator extends Endpoint {
 
@@ -19,8 +18,8 @@ public class WebsocketCommunicator extends Endpoint {
     public WebsocketCommunicator(String port, ServerMessageObserver client) throws Exception {
         URI uri = new URI("ws://" + port + "/ws");
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
-        this.session = container.connectToServer(this, uri);
         this.client = client;
+        this.session = container.connectToServer(this, uri);
     }
 
     public void send(UserGameCommand command) throws Exception {

@@ -223,7 +223,7 @@ public class GamePlay {
 
 
     @NotNull
-    private static Notification getNotification(MakeMove move, AuthData authData) throws Exception {
+    private static Notification getNotification(MakeMove move, AuthData authData) {
         String username = authData.username();
         char startCol = (char) (move.getMove().getStartPosition().getColumn() + 'a' - 1);
         char endCol = (char) (move.getMove().getEndPosition().getColumn() + 'a' - 1);
