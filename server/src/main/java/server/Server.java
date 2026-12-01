@@ -6,6 +6,7 @@ import dataaccess.sql.DatabaseAuthDAO;
 import dataaccess.sql.DatabaseGameDAO;
 import dataaccess.sql.DatabaseUserDAO;
 import io.javalin.*;
+import io.javalin.websocket.WsMessageContext;
 import org.jetbrains.annotations.NotNull;
 import request.*;
 import result.*;
@@ -26,6 +27,8 @@ import java.util.Map;
 public class Server {
 
     private final Javalin javalin;
+    private final Gson gson = new Gson();
+    private final GamePlay gamePlay;
 
     public Server() {
 
@@ -45,10 +48,7 @@ public class Server {
         UserService userService = new UserService(userDAO, authDAO);
         GameService gameService = new GameService(userDAO, authDAO, gameDAO);
         ClearService clearService = new ClearService(userDAO, authDAO, gameDAO);
-        GamePlay gamePlay = new GamePlay(authDAO, gameDAO);
-
-        Gson gson = new Gson();
-
+        gamePlay = new GamePlay(authDAO, gameDAO);
 
         javalin.post("/user", ctx -> {
             RegisterRequest req = gson.fromJson(ctx.body(), RegisterRequest.class);
@@ -102,33 +102,7 @@ public class Server {
             ctx.result("{}");
         });
 
-        javalin.ws("/ws", ws -> {
-            ws.onConnect(ctx -> {
-                ctx.enableAutomaticPings();
-                System.out.println("WebSocket connected");
-            });
-            ws.onMessage(ctx -> {
-                    try {
-                        UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
-                        switch (command.getCommandType()) {
-                            case CONNECT -> gamePlay.connect(command, ctx);
-                            case MAKE_MOVE -> {
-                                MakeMove move = gson.fromJson(ctx.message(), MakeMove.class);
-                                gamePlay.move(move, ctx);
-                            }
-                            case LEAVE -> gamePlay.leave(command, ctx);
-                            case RESIGN -> gamePlay.resign(command);
-                        }
-                    } catch (Exception e) {
-                        ServerMessage message = getMessage(e);
-                        ctx.send(gson.toJson(message));
-                    }
-                    });
-            ws.onClose(ctx -> {
-                gamePlay.onClose(ctx);
-                System.out.println("Websocket closed");
-            });
-        });
+        registerWebsocket();
 
         javalin.exception(BadRequestException.class, (e, ctx) -> {
             ctx.status(400);
@@ -150,6 +124,28 @@ public class Server {
             ctx.status(500);
             ctx.result(gson.toJson(Map.of("message", "Error: " + e.getMessage())));
         });
+    }
+
+    private void registerWebsocket() {
+        javalin.ws("/ws", ws -> {
+            ws.onConnect(ctx -> ctx.enableAutomaticPings());
+            ws.onMessage(this::handleMessage);
+            ws.onClose(gamePlay::onClose);
+        });
+    }
+
+    private void handleMessage(WsMessageContext ctx) {
+        try {
+            UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
+            switch (command.getCommandType()) {
+                case CONNECT -> gamePlay.connect(command, ctx);
+                case MAKE_MOVE -> gamePlay.move(gson.fromJson(ctx.message(), MakeMove.class), ctx);
+                case LEAVE -> gamePlay.leave(command, ctx);
+                case RESIGN -> gamePlay.resign(command);
+            }
+        } catch (Exception e) {
+            ctx.send(gson.toJson(getMessage(e)));
+        }
     }
 
     @NotNull
